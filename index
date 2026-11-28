@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>Wine Tasting Notebook</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M18 6h28c0 17-4 28-12 32v14h10v6H20v-6h10V38C22 34 18 23 18 6Z' fill='%236f2136'/%3E%3Cpath d='M22 12h20c-.4 7-1.5 13-3.4 17H25.4C23.5 25 22.4 19 22 12Z' fill='%23b54b63'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f3ef; --card:#fffdf9; --ink:#241f1d; --muted:#756c67;
+  --accent:#6f2136; --accent2:#9a5366; --line:#ded6d0; --soft:#efe8e2;
+  --good:#496b57;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);transition:background .35s ease,color .35s ease}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);transition:background .35s ease,border-color .35s ease}
+.header-inner{max-width:980px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand h1{font-size:20px;margin:0}.brand p{font-size:12px;margin:2px 0 0;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.top-tabs{max-width:980px;margin:14px auto 0;padding:0 18px;display:flex;gap:8px;flex-wrap:wrap}
+.tab-btn{background:var(--soft);color:var(--ink);border:1px solid var(--line);font-weight:750;transition:background .25s ease,color .25s ease}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.map-shell{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(45,30,24,.04)}
+.map-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.map-title{font-size:20px;font-weight:850}
+.map-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.map-frame{width:100%;height:52vh;min-height:360px;border:0;border-radius:12px;background:var(--soft)}
+.map-empty{display:flex;align-items:center;justify-content:center;min-height:220px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center;padding:24px}
+
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;transition:background .25s ease,color .25s ease}
+.primary{background:var(--accent);color:white}.secondary{background:var(--soft);color:var(--ink)}
+main{max-width:980px;margin:18px auto 80px;padding:0 18px}
+.hero{display:grid;grid-template-columns:1.4fr .8fr;gap:14px;margin-bottom:14px}
+.card,.section{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px rgba(45,30,24,.04);transition:background .35s ease,border-color .35s ease,box-shadow .35s ease}
+.card{padding:18px}
+.section{margin:12px 0;overflow:hidden}
+.section summary{list-style:none;padding:16px 18px;font-weight:750;font-size:17px;display:flex;justify-content:space-between;cursor:pointer}
+.section summary::-webkit-details-marker{display:none}
+.section summary:after{content:"＋";color:var(--accent)}
+.section[open] summary:after{content:"–"}
+.section-body{padding:0 18px 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
+label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin:0 0 5px;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:white;color:var(--ink)}
+textarea{min-height:88px;resize:vertical}
+.segmented{display:flex;gap:5px;flex-wrap:wrap}
+.segmented input{display:none}
+.segmented label{margin:0;text-transform:none;letter-spacing:0;color:var(--ink);font-size:14px;font-weight:600;background:var(--soft);border:1px solid transparent;border-radius:999px;padding:8px 12px;cursor:pointer}
+.segmented input:checked + label{background:var(--accent);color:#fff}
+.range-row{display:grid;grid-template-columns:100px 1fr 42px;align-items:center;gap:10px;margin:8px 0}
+.range-row .rlabel{font-size:14px;font-weight:650}
+input[type=range]{accent-color:var(--accent);padding:0;border:0}
+.val{font-weight:800;text-align:center}
+.tagbox{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:7px 10px;background:white;font-size:13px;cursor:pointer}
+.tag.selected{background:var(--accent);color:#fff;border-color:var(--accent)}
+.subhead{font-size:15px;font-weight:800;margin:16px 0 8px}
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.photo{border:1px dashed #b9aaa3;border-radius:14px;padding:14px;text-align:center;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden}
+.photo img{width:100%;height:210px;object-fit:contain;border-radius:10px}
+.photo input{display:none}
+.photo label{background:var(--soft);padding:10px 12px;border-radius:999px;text-transform:none;letter-spacing:0;cursor:pointer;color:var(--ink)}
+#radar{width:100%;max-width:420px;aspect-ratio:1;display:block;margin:auto}
+.score{font-size:34px;font-weight:900;color:var(--accent);line-height:1;transition:color .35s ease}
+.muted{color:var(--muted);font-size:13px}
+.saved-list{display:grid;gap:8px;margin-top:10px}
+.saved{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:9px}
+.saved strong{font-size:14px}.saved small{display:block;color:var(--muted)}
+.danger{background:#f7e7e7;color:#822}
+.toast{position:fixed;right:22px;bottom:22px;z-index:9999;background:var(--accent);color:#fff;
+padding:12px 16px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);font-weight:700;
+opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Database Table Styles */
+.table-wrapper{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+#dbTable{width:100%;border-collapse:collapse;background:white;min-width:850px}
+#dbTable th{font-size:11px;text-transform:uppercase;letter-spacing:.03em;text-align:left;padding:8px 6px;background:var(--soft);cursor:pointer;white-space:nowrap}
+#dbTable td{padding:8px 6px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:middle}
+#dbTable tr:hover td{background:#fcfaf7}
+
+.compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.compare-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:white}
+.compare-card h4{margin:0 0 6px;font-size:14px}
+.compare-card .metric{display:flex;justify-content:space-between;font-size:12px;border-top:1px solid var(--line);padding:5px 0}
+
+@media(max-width:720px){
+  .hero,.grid,.grid3,.photo-grid{grid-template-columns:1fr}
+  .header-inner{align-items:flex-start}.actions{justify-content:flex-end}
+  .range-row{grid-template-columns:86px 1fr 36px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand"><h1>Wine Tasting Notebook</h1><p>SAT-inspired structured tasting notebook</p></div>
+    <div class="actions">
+      <button class="secondary" onclick="newTasting()">New</button>
+      <button class="secondary" onclick="exportData()">Export</button>
+      <button class="secondary" onclick="searchWebNotes()">Web Notes</button>
+      <button class="primary" onclick="saveTasting()">Save Tasting</button><span id="saveStatus" style="font-size:12px;color:var(--muted);align-self:center"></span>
+    </div>
+  </div>
+</header>
+
+<div class="top-tabs">
+  <button id="tabTasting" class="tab-btn active" type="button" onclick="showTab('tasting')">🍷 Tasting</button>
+  <button id="tabMap" class="tab-btn" type="button" onclick="showTab('map')">🗺️ Map</button>
+</div>
+
+<main>
+<div id="tastingPanel" class="tab-panel active">
+
+  <div class="hero">
+    <div class="card">
+      <div class="grid">
+        <div class="full"><label>Wine / Producer</label><input id="name" placeholder="e.g. Domaine Example, Bourgogne Rouge"></div>
+        <div><label>Vintage</label>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:8px">
+            <input id="vintage" inputmode="numeric" placeholder="2022 or NV">
+            <button type="button" class="secondary" onclick="setNV()">NV</button>
+          </div>
+        </div>
+        <div><label>Wine Type</label><select id="wineType" onchange="wineTypeChanged()"><option>Red</option><option>White</option><option>Rosé</option><option>Sparkling</option><option>Fortified</option><option>Orange / Skin-contact</option></select></div>
+        <div class="full">
+          <label>Varietal / Blend</label>
+          <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px">
+            <input id="varietalEntry" list="grapes" placeholder="Type a grape and add it…">
+            <button type="button" class="secondary" onclick="addVarietal()">Add</button>
+            <button type="button" class="secondary" onclick="setUnknownVarietal()">Unknown</button>
+          </div>
+          <datalist id="grapes"></datalist>
+          <div id="varietalChips" class="tagbox"></div>
+          <input type="hidden" id="varietal">
+        </div>
+        <div><label>Region / Appellation</label><input id="region" list="regions" placeholder="Start typing…" onchange="regionChanged()" onblur="regionChanged()"><datalist id="regions"></datalist></div>
+        <div><label>Vineyard / Site</label><input id="vineyard" list="vineyards" placeholder="Select or type vineyard…" onchange="refreshMap()" onblur="refreshMap()"><datalist id="vineyards"></datalist></div>
+        <div><label>Country</label><input id="country" placeholder="France" onchange="refreshMap()" onblur="refreshMap()"></div>
+        <div><label>Tasting Date</label><input id="date" type="date"></div>
+        <div class="full"><label>Pre-tasting notes</label><textarea id="preNotes" placeholder="Context, producer, winemaking, expectations, food pairing, blind tasting clues…"></textarea></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="score" id="qualityBig">—</div>
+      <div class="muted">Overall quality</div>
+      <canvas id="radar" width="420" height="420"></canvas>
+    </div>
+  </div>
+
+  <details class="section" open>
+    <summary>1. Appearance</summary>
+    <div class="section-body">
+      <div class="grid3">
+        <div><label>Clarity</label><select id="clarity"><option>Clear</option><option>Hazy</option></select></div>
+        <div><label>Intensity</label><select id="appearanceIntensity"><option>Pale</option><option selected>Medium</option><option>Deep</option></select></div>
+        <div><label>Color</label><select id="color" onchange="updateTheme()"></select></div>
+        <div class="full"><label>Other observations</label><textarea id="appearanceNotes" placeholder="Tears / legs, sediment, pétillance, bubbles, rim variation, viscosity…"></textarea></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>2. Nose</summary>
+    <div class="section-body">
+      <div class="grid">
+        <div><label>Condition</label><select id="noseCondition"><option>Clean</option><option>Unclean / possible fault</option></select></div>
+        <div><label>Aroma intensity</label><select id="noseIntensity" data-radar="intensity" onchange="drawRadar()"><option value="1">Light</option><option value="2">Medium−</option><option value="3" selected>Medium</option><option value="4">Medium+</option><option value="5">Pronounced</option></select></div>
+        <div><label>Development</label><select id="development"><option>Youthful</option><option>Developing</option><option>Fully developed</option><option>Past its best</option></select></div>
+      </div>
+
+      <div class="subhead">Primary aromas</div>
+      <div class="tagbox" data-tags="primary"></div>
+      <textarea id="primaryNotes" placeholder="Add specifics: lemon zest, ripe black cherry, violet, green bell pepper…"></textarea>
+
+      <div class="subhead">Secondary aromas</div>
+      <div class="tagbox" data-tags="secondary"></div>
+      <textarea id="secondaryNotes" placeholder="Fermentation and maturation: toast, brioche, vanilla, cedar, butter, yogurt…"></textarea>
+
+      <div class="subhead">Tertiary aromas</div>
+      <div class="tagbox" data-tags="tertiary"></div>
+      <textarea id="tertiaryNotes" placeholder="Bottle / oxidative development: dried fruit, leather, forest floor, mushroom, nuts…"></textarea>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>3. Palate</summary>
+    <div class="section-body">
+      <div class="grid">
+        <div><label>Sweetness</label><select id="sweetness"><option>Dry</option><option>Off-dry</option><option>Medium-dry</option><option>Medium-sweet</option><option>Sweet</option><option>Luscious</option></select></div>
+        <div><label>Flavor intensity</label><select id="flavorIntensity" onchange="drawRadar()"><option value="1">Light</option><option value="2">Medium−</option><option value="3" selected>Medium</option><option value="4">Medium+</option><option value="5">Pronounced</option></select></div>
+      </div>
+
+      <div class="subhead">Structure</div>
+      <div class="range-row"><div class="rlabel">Acidity</div><input id="acidity" type="range" min="1" max="5" value="3"><div class="val" data-out="acidity">3</div></div>
+      <div class="range-row"><div class="rlabel">Tannin</div><input id="tannin" type="range" min="1" max="5" value="3"><div class="val" data-out="tannin">3</div></div>
+      <div class="range-row"><div class="rlabel">Alcohol</div><input id="alcohol" type="range" min="1" max="5" value="3"><div class="val" data-out="alcohol">3</div></div>
+      <div class="range-row"><div class="rlabel">Body</div><input id="body" type="range" min="1" max="5" value="3"><div class="val" data-out="body">3</div></div>
+      <div class="range-row"><div class="rlabel">Finish</div><input id="finish" type="range" min="1" max="5" value="3"><div class="val" data-out="finish">3</div></div>
+      <div class="range-row"><div class="rlabel">Complexity</div><input id="complexity" type="range" min="1" max="5" value="3"><div class="val" data-out="complexity">3</div></div>
+
+      <div class="grid" style="margin-top:14px">
+        <div><label>Tannin texture</label><input id="tanninTexture" placeholder="Silky, fine-grained, chewy, coarse…"></div>
+        <div><label>Mousse (if sparkling)</label><select id="mousse"><option>N/A</option><option>Delicate</option><option>Creamy</option><option>Aggressive</option></select></div>
+        <div class="full"><label>Palate flavor notes</label><textarea id="palateNotes" placeholder="What carries from the nose? What changes? Texture, savory notes, minerality, retronasal aromas…"></textarea></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>4. Conclusions</summary>
+    <div class="section-body">
+      <div class="grid">
+        <div><label>Quality</label><select id="quality" onchange="updateQuality()"><option>Faulty</option><option>Poor</option><option>Acceptable</option><option selected>Good</option><option>Very good</option><option>Outstanding</option></select></div>
+        <div><label>Readiness / ageing</label><select id="readiness"><option>Too young</option><option selected>Drink now; can age</option><option>Drink now; limited ageing benefit</option><option>Past its best</option></select></div>
+        <div><label>Personal rating</label><input id="rating" type="number" min="0" max="100" step="1" placeholder="e.g. 92"></div>
+        <div><label>Would buy again?</label><select id="buyAgain"><option>Yes</option><option>Maybe</option><option>No</option></select></div>
+        <div class="full"><label>Quality assessment / final conclusion</label><textarea id="conclusion" placeholder="Balance, intensity, complexity, length, typicity, value, ageing potential…"></textarea></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>5. Photos</summary>
+    <div class="section-body">
+      <div class="photo-grid">
+        <div class="photo" id="winePhotoBox"><div class="muted">Wine / bottle photo</div><img id="wineImg" hidden><label for="winePhoto">Choose photo</label><input type="file" accept="image/*" id="winePhoto"></div>
+        <div class="photo" id="labelPhotoBox"><div class="muted">Front / back label</div><img id="labelImg" hidden><label for="labelPhoto">Choose photo</label><input type="file" accept="image/*" id="labelPhoto"></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>Tasting Database</summary>
+    <div class="section-body">
+      <div class="grid" style="margin-bottom:12px">
+        <div class="full"><label>Search tastings</label><input id="dbSearch" placeholder="Search wine, producer, grape, region, country…" oninput="renderDatabase()"></div>
+        <div><label>Filter wine type</label><select id="dbType" onchange="renderDatabase()"><option value="">All types</option><option>Red</option><option>White</option><option>Rosé</option><option>Sparkling</option><option>Fortified</option><option>Orange / Skin-contact</option></select></div>
+        <div><label>Minimum rating</label><select id="dbRating" onchange="renderDatabase()"><option value="">Any</option><option value="90">90+</option><option value="85">85+</option><option value="80">80+</option></select></div>
+      </div>
+
+      <div class="actions" style="justify-content:flex-start;margin-bottom:10px">
+        <button class="secondary" onclick="clearCompare()">Clear Compare</button>
+        <button class="secondary" onclick="exportCSV()">Export CSV</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="dbTable">
+          <thead>
+            <tr>
+              <th style="width:30px;text-align:center">Comp</th>
+              <th onclick="sortDb('name')">Wine ↕</th>
+              <th onclick="sortDb('vintage')">Vintage ↕</th>
+              <th onclick="sortDb('varietal')">Varietals ↕</th>
+              <th onclick="sortDb('region')">Region ↕</th>
+              <th onclick="sortDb('vineyard')">Vineyard ↕</th>
+              <th onclick="sortDb('country')">Country ↕</th>
+              <th onclick="sortDb('wineType')">Type ↕</th>
+              <th onclick="sortDb('rating')">Rating ↕</th>
+              <th onclick="sortDb('quality')">Quality ↕</th>
+              <th style="width:130px">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="comparePanel" style="margin-top:18px"></div>
+    </div>
+  </details>
+
+</div>
+
+<div id="mapPanel" class="tab-panel">
+  <div class="map-shell">
+    <div class="map-head">
+      <div>
+        <div class="map-title" id="mapTitle">Wine Region Map</div>
+        <div class="map-sub" id="mapSub">Choose a region or appellation in the tasting tab.</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" onclick="refreshMap()">Refresh Map</button>
+        <button type="button" class="secondary" onclick="openMapExternal()">Open Larger Map</button>
+      </div>
+    </div>
+    <div id="mapEmpty" class="map-empty">
+      Select a region/appellation first, then open the Map tab.
+    </div>
+    <iframe id="regionMap" class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
+  </div>
+</div>
+</main>
+<div id="toast" class="toast">Saved ✓</div>
+
+<script>
+const grapes = ["Albariño","Barbera","Cabernet Franc","Cabernet Sauvignon","Carménère","Chardonnay","Chenin Blanc","Gamay","Garnacha / Grenache","Gewürztraminer","Grüner Veltliner","Malbec","Merlot","Montepulciano","Mourvèdre / Monastrell","Nebbiolo","Pinot Gris / Pinot Grigio","Pinot Noir","Riesling","Sangiovese","Sauvignon Blanc","Semillon","Syrah / Shiraz","Tempranillo","Viognier","Zinfandel / Primitivo"];
+const regions = ["Alsace","Bordeaux","Burgundy","Beaujolais","Champagne","Loire Valley","Northern Rhône","Southern Rhône","Provence","Languedoc-Roussillon","Jura","Savoie","Rioja","Ribera del Duero","Rías Baixas","Priorat","Penedès","Jerez","Rueda","Toro","Mosel","Rheingau","Pfalz","Nahe","Rheinhessen","Baden","Franken","Ahr","Piedmont","Tuscany","Veneto","Sicily","Alto Adige","Friuli-Venezia Giulia","Lombardy","Trentino","Umbria","Campania","Puglia","Napa Valley","Sonoma","Paso Robles","Santa Barbara County","Willamette Valley","Columbia Valley","Finger Lakes","Mendoza","Salta","Patagonia","Marlborough","Central Otago","Hawke's Bay","Martinborough","Barossa Valley","Margaret River","Hunter Valley","Yarra Valley","McLaren Vale","Coonawarra","Adelaide Hills","Stellenbosch","Swartland","Constantia","Walker Bay","Douro","Dão","Vinho Verde","Bairrada","Tokaj","Santorini","Kakheti","Okanagan Valley","Niagara Peninsula"];
+const tags = {
+ primary:["Citrus","Green fruit","Stone fruit","Tropical fruit","Red fruit","Black fruit","Dried fruit","Floral","Herbal","Vegetal","Spice","Mineral / stony"],
+ secondary:["Yeast / lees","Bread / brioche","Dairy / cream","Butter","Vanilla","Coconut","Toast","Smoke","Cedar","Coffee / chocolate","Malo / yogurt"],
+ tertiary:["Dried fruit","Cooked fruit","Leather","Earth","Forest floor","Mushroom","Tobacco","Game","Honey","Petrol","Nuts","Caramel","Oxidative / savory"]
+};
+const colorMap = {
+ Red:["Purple","Ruby","Garnet","Tawny","Brown"],
+ White:["Lemon-green","Lemon","Gold","Amber","Brown"],
+ "Rosé":["Pink","Salmon","Orange"],
+ Sparkling:["Lemon-green","Lemon","Gold","Pink","Salmon"],
+ Fortified:["Lemon","Gold","Amber","Tawny","Brown","Ruby"],
+ "Orange / Skin-contact":["Gold","Amber","Orange","Brown"]
+};
+grapes.forEach(x=>document.querySelector("#grapes").insertAdjacentHTML("beforeend",`<option value="${x}">`));
+regions.forEach(x=>document.querySelector("#regions").insertAdjacentHTML("beforeend",`<option value="${x}">`));
+
+const regionCountryMap = {
+ "Alsace":"France","Bordeaux":"France","Burgundy":"France","Beaujolais":"France","Champagne":"France","Loire Valley":"France","Northern Rhône":"France","Southern Rhône":"France","Provence":"France","Languedoc-Roussillon":"France","Jura":"France","Savoie":"France",
+ "Rioja":"Spain","Ribera del Duero":"Spain","Rías Baixas":"Spain","Priorat":"Spain","Penedès":"Spain","Jerez":"Spain","Rueda":"Spain","Toro":"Spain",
+ "Mosel":"Germany","Rheingau":"Germany","Pfalz":"Germany","Nahe":"Germany","Rheinhessen":"Germany","Baden":"Germany","Franken":"Germany","Ahr":"Germany",
+ "Piedmont":"Italy","Tuscany":"Italy","Veneto":"Italy","Sicily":"Italy","Alto Adige":"Italy","Friuli-Venezia Giulia":"Italy","Lombardy":"Italy","Trentino":"Italy","Umbria":"Italy","Campania":"Italy","Puglia":"Italy",
+ "Napa Valley":"United States","Sonoma":"United States","Paso Robles":"United States","Santa Barbara County":"United States","Willamette Valley":"United States","Columbia Valley":"United States","Finger Lakes":"United States",
+ "Mendoza":"Argentina","Salta":"Argentina","Patagonia":"Argentina",
+ "Marlborough":"New Zealand","Central Otago":"New Zealand","Hawke's Bay":"New Zealand","Martinborough":"New Zealand",
+ "Barossa Valley":"Australia","Margaret River":"Australia","Hunter Valley":"Australia","Yarra Valley":"Australia","McLaren Vale":"Australia","Coonawarra":"Australia","Adelaide Hills":"Australia",
+ "Stellenbosch":"South Africa","Swartland":"South Africa","Constantia":"South Africa","Walker Bay":"South Africa",
+ "Douro":"Portugal","Dão":"Portugal","Vinho Verde":"Portugal","Bairrada":"Portugal",
+ "Tokaj":"Hungary","Santorini":"Greece","Kakheti":"Georgia",
+ "Okanagan Valley":"Canada","Niagara Peninsula":"Canada"
+};
+function autofillCountry(){
+ const region=document.querySelector("#region").value.trim();
+ const country=document.querySelector("#country");
+ if(regionCountryMap[region]) country.value=regionCountryMap[region];
+}
+
+const vineyardMap = {
+  "Burgundy":[
+    "Romanée-Conti","La Tâche","Richebourg","Romanée-Saint-Vivant","La Romanée",
+    "Musigny","Bonnes-Mares","Chambertin","Chambertin-Clos de Bèze","Clos de Vougeot",
+    "Échezeaux","Grands Échezeaux","Corton","Corton-Charlemagne","Montrachet",
+    "Chevalier-Montrachet","Bâtard-Montrachet","Bienvenues-Bâtard-Montrachet",
+    "Meursault Perrières","Meursault Genevrières","Meursault Charmes",
+    "Puligny-Montrachet Les Pucelles","Gevrey-Chambertin Clos Saint-Jacques",
+    "Vosne-Romanée Les Suchots","Volnay Clos des Chênes"
+  ],
+  "Champagne":[
+    "Clos du Mesnil","Clos d'Ambonnay","Clos des Goisses","Les Clos","Clos Saint-Hilaire",
+    "Cramant","Avize","Le Mesnil-sur-Oger","Oger","Chouilly","Aÿ","Ambonnay",
+    "Bouzy","Verzenay","Verzy","Mailly-Champagne"
+  ],
+  "Northern Rhône":[
+    "La Landonne","La Mouline","La Turque","Les Bessards","Le Méal","L'Hermite",
+    "Les Greffieux","Les Rocoules","La Chapelle","Chante-Alouette",
+    "Côte Brune","Côte Blonde","La Côte"
+  ],
+  "Southern Rhône":[
+    "La Crau","Rayas","La Nerthe","Pignan","La Janasse","La Gardine",
+    "Mont-Redon","Les Quartz","Boisrenard"
+  ],
+  "Bordeaux":[
+    "Pauillac","Margaux","Saint-Julien","Saint-Estèphe","Pomerol","Saint-Émilion",
+    "Pessac-Léognan","Graves","Barsac","Sauternes",
+    "Plateau de Pomerol","Côtes de Saint-Émilion"
+  ],
+  "Loire Valley":[
+    "Coulée de Serrant","Roche-aux-Moines","Clos de la Bergerie","Le Mont","Le Haut-Lieu",
+    "Le Bourg","Les Monts Damnés","Les Perriers","Les Romains","Clos Rougeard"
+  ],
+  "Alsace":[
+    "Rangen","Schlossberg","Brand","Hengst","Sommerberg","Rosacker","Mambourg",
+    "Furstentum","Kaefferkopf","Kastelberg","Geisberg","Kirchberg de Ribeauvillé"
+  ],
+  "Piedmont":[
+    "Cannubi","Brunate","Cerequio","Rocche di Castiglione","Bussia","Monprivato",
+    "Vigna Rionda","Villero","Lazzarito","Gabutti","Parafada","Arborina",
+    "La Serra","Fossati","Ginestra","Pajana","Rabajà","Asili","Santo Stefano",
+    "Ovello","Montestefano","Montefico"
+  ],
+  "Tuscany":[
+    "Montosoli","Rancia","Vigna del Sorbo","Cavarchione","Soldera Case Basse",
+    "Cerbaiona","Pianrosso","Vigna di Pianrosso","Il Greppo","Vigna del Lago",
+    "Santa Restituta","CastelGiocondo"
+  ],
+  "Veneto":[
+    "Monte Lodoletta","La Fabriseria","Monte Sant'Urbano","Mazzano","Vaio Armaron",
+    "Calcarole","La Mattonara"
+  ],
+  "Sicily":[
+    "Contrada Rampante","Contrada Guardiola","Feudo di Mezzo","Contrada Sciaranuova",
+    "Contrada Calderara","Contrada Porcaria","Contrada Chiappemacine",
+    "Contrada Santo Spirito","Contrada Barbabecchi"
+  ],
+  "Rioja":[
+    "Viña Tondonia","Viña Bosconia","Las Beatas","La Nieta","El Pisón",
+    "La Poza de Ballesteros","Valdeginés","Las Cuevas","San Vicente",
+    "Remelluri","Contino"
+  ],
+  "Ribera del Duero":[
+    "Valbuena","La Aguilera","Valdebellón","Picón","Janus","Pago de Carraovejas",
+    "Finca Villacreces","La Horra"
+  ],
+  "Priorat":[
+    "L'Ermita","Les Manyes","Mas de la Rosa","Clos Mogador","Clos Erasmus",
+    "Finca Dofí","Les Terrasses","Porrera","Gratallops","Poboleda"
+  ],
+  "Rías Baixas":[
+    "Salnés","O Rosal","Condado do Tea","Soutomaior","Ribeira do Ulla"
+  ],
+  "Mosel":[
+    "Wehlener Sonnenuhr","Bernkasteler Doctor","Ürziger Würzgarten","Erdener Prälat",
+    "Erdener Treppchen","Scharzhofberger","Brauneberger Juffer-Sonnenuhr",
+    "Graacher Himmelreich","Graacher Domprobst","Piesporter Goldtröpfchen"
+  ],
+  "Rheingau":[
+    "Rüdesheimer Berg Schlossberg","Rüdesheimer Berg Roseneck","Marcobrunn",
+    "Kiedrich Gräfenberg","Kiedrich Turmberg","Hattenheimer Wisselbrunnen",
+    "Johannisberger Schloss Johannisberg"
+  ],
+  "Pfalz":[
+    "Forster Kirchenstück","Forster Ungeheuer","Forster Pechstein","Forster Jesuitengarten",
+    "Deidesheimer Hohenmorgen","Deidesheimer Kalkofen","Kallstadter Saumagen"
+  ],
+  "Nahe":[
+    "Hermannshöhle","Dellchen","Felsenberg","Kupfergrube","Pittermännchen",
+    "Dautenpflänzer","Halenberg"
+  ],
+  "Napa Valley":[
+    "To Kalon","Martha's Vineyard","Dr. Crane","Eisele Vineyard","Stagecoach Vineyard",
+    "Vine Hill Ranch","Beckstoffer Las Piedras","Beckstoffer Georges III",
+    "Beckstoffer Missouri Hopper","Fay Vineyard","Stag's Leap Vineyard",
+    "Rutherford Bench","Howell Mountain","Mount Veeder"
+  ],
+  "Sonoma":[
+    "Bacigalupi Vineyard","Rochioli Vineyard","Hirsch Vineyard","Gap's Crown Vineyard",
+    "Durrell Vineyard","Charles Heintz Vineyard","Ritchie Vineyard",
+    "Sangiacomo Vineyard","Keefer Ranch","Kanzler Vineyard"
+  ],
+  "Paso Robles":[
+    "James Berry Vineyard","G2 Vineyard","Paderewski Vineyard","Caliza Vineyard",
+    "L'Aventure Estate","Booker Vineyard"
+  ],
+  "Santa Barbara County":[
+    "Sanford & Benedict","Sea Smoke Vineyard","Bien Nacido Vineyard",
+    "Mt. Carmel Vineyard","Radian Vineyard","Spear Vineyard","Bentrock Vineyard"
+  ],
+  "Willamette Valley":[
+    "Shea Vineyard","Freedom Hill","Seven Springs","Temperance Hill","Abbott Claim",
+    "Momtazi Vineyard","Ribbon Ridge","Justice Vineyard","Zenith Vineyard"
+  ],
+  "Columbia Valley":[
+    "Red Willow Vineyard","Boushey Vineyard","Champoux Vineyard","Ciel du Cheval",
+    "Quintessence Vineyard","Cold Creek Vineyard"
+  ],
+  "Finger Lakes":[
+    "Seneca Lake","Cayuga Lake","Keuka Lake","Hector","Bellows Falls",
+    "Magdalena Vineyard"
+  ],
+  "Mendoza":[
+    "Adrianna Vineyard","Finca Piedra Infinita","Altamira","Gualtallary",
+    "Las Compuertas","Agrelo","Perdriel","Paraje Altamira"
+  ],
+  "Salta":[
+    "Cafayate","Molinos","Cachi","Yacochuya"
+  ],
+  "Marlborough":[
+    "Wairau Valley","Awatere Valley","Southern Valleys","Rapaura","Dillons Point",
+    "Brancott Valley","Ben Morven"
+  ],
+  "Central Otago":[
+    "Bannockburn","Gibbston","Bendigo","Lowburn","Pisa","Alexandra"
+  ],
+  "Hawke's Bay":[
+    "Gimblett Gravels","Bridge Pa Triangle","Te Mata","Havelock North"
+  ],
+  "Barossa Valley":[
+    "Hill of Grace","Kalimna Vineyard","Stonewell","Eden Valley","Moppa",
+    "Greenock","Marananga","Ebenezer","Seppeltsfield"
+  ],
+  "Margaret River":[
+    "Wilyabrup","Wallcliffe","Yallingup","Karridale","Treeton","Carbunup"
+  ],
+  "Hunter Valley":[
+    "Lovedale","Pokolbin","Mount View","Broke Fordwich"
+  ],
+  "Yarra Valley":[
+    "Yarra Yering","Upper Yarra","Gruyere","Dixons Creek","Coldstream"
+  ],
+  "McLaren Vale":[
+    "Blewitt Springs","Seaview","Clarendon","McLaren Flat","Willunga"
+  ],
+  "Coonawarra":[
+    "Terra Rossa","Lynn Vineyard","Abbey Vineyard"
+  ],
+  "Stellenbosch":[
+    "Simonsberg","Helderberg","Bottelary","Jonkershoek Valley","Devon Valley",
+    "Banghoek","Polkadraai Hills"
+  ],
+  "Swartland":[
+    "Paardeberg","Kasteelberg","Malmesbury","Riebeek Mountain"
+  ],
+  "Constantia":[
+    "Constantia Nek","Buitenverwachting","Klein Constantia"
+  ],
+  "Douro":[
+    "Quinta do Noval","Quinta de Vargellas","Quinta do Vesuvio","Quinta de Roriz",
+    "Quinta do Bomfim","Quinta da Roêda","Quinta do Vale Meão"
+  ],
+  "Dão":[
+    "Serra da Estrela","Silgueiros","Santana","Castendo"
+  ],
+  "Vinho Verde":[
+    "Monção e Melgaço","Lima","Cávado","Ave","Amarante","Baião"
+  ],
+  "Tokaj":[
+    "Szent Tamás","Úrágya","Betsek","Király","Mezes Mály","Nyulászó","Holdvölgy"
+  ],
+  "Santorini":[
+    "Pyrgos","Megalochori","Akrotiri","Exo Gonia","Vourvoulos","Oia"
+  ],
+  "Kakheti":[
+    "Tsinandali","Mukuzani","Napareuli","Kvareli","Kindzmarauli"
+  ],
+  "Okanagan Valley":[
+    "Black Sage Bench","Golden Mile Bench","Naramata Bench","Okanagan Falls",
+    "Skaha Bench","East Kelowna Slopes"
+  ],
+  "Niagara Peninsula":[
+    "Beamsville Bench","Twenty Mile Bench","Short Hills Bench","Four Mile Creek",
+    "St. David's Bench","Niagara River"
+  ]
+};
+
+function populateVineyards(){
+  const region=document.querySelector("#region").value.trim();
+  const list=document.querySelector("#vineyards");
+  list.innerHTML="";
+  (vineyardMap[region]||[]).forEach(v=>list.insertAdjacentHTML("beforeend",`<option value="${v}">`));
+}
+function regionChanged(){
+  autofillCountry();
+  populateVineyards();
+  refreshMap();
+}
+
+const themeMap = {
+  "Purple": {"accent":"#5f294f","accent2":"#855d7a","bg":"#f6f0f5","card":"#fffafd","soft":"#eee4eb","line":"#dacbd5"},
+  "Ruby": {"accent":"#7a1f2b","accent2":"#a14b55","bg":"#f7f1f1","card":"#fffafa","soft":"#f0e2e3","line":"#decaca"},
+  "Garnet": {"accent":"#7c2f36","accent2":"#a45f65","bg":"#f8f2f0","card":"#fffaf8","soft":"#f1e5e1","line":"#dfcec8"},
+  "Tawny": {"accent":"#8a4f2b","accent2":"#b07851","bg":"#f8f3ee","card":"#fffaf5","soft":"#efe4d8","line":"#dfd0bf"},
+  "Brown": {"accent":"#665046","accent2":"#8b7468","bg":"#f5f2ef","card":"#fdfbf9","soft":"#ebe4df","line":"#d7ccc5"},
+  "Lemon-green": {"accent":"#68762c","accent2":"#91a056","bg":"#f7f8ef","card":"#fffff8","soft":"#edf0d9","line":"#d9ddbd"},
+  "Lemon": {"accent":"#9a8121","accent2":"#b8a050","bg":"#faf8ef","card":"#fffdf6","soft":"#f2edd8","line":"#e1d8b7"},
+  "Gold": {"accent":"#a56f18","accent2":"#c69547","bg":"#faf6ee","card":"#fffaf3","soft":"#f1e4cf","line":"#dfceb3"},
+  "Amber": {"accent":"#a45b1d","accent2":"#c4814b","bg":"#faf3ec","card":"#fff9f4","soft":"#f1dfcf","line":"#dec7b2"},
+  "Pink": {"accent":"#a24f68","accent2":"#c27f92","bg":"#faf2f5","card":"#fffafd","soft":"#f2e3e9","line":"#e0ccd4"},
+  "Salmon": {"accent":"#ad665e","accent2":"#ca8d86","bg":"#faf3f1","card":"#fffaf8","soft":"#f3e4e0","line":"#e3d0cc"},
+  "Orange": {"accent":"#aa5b1e","accent2":"#cb8249","bg":"#faf3ec","card":"#fffaf4","soft":"#f2dfcf","line":"#dfc6b3"}
+};
+const typeThemes = {
+  "Red":{"accent":"#6f2136","accent2":"#9a5366","bg":"#f6f3ef","card":"#fffdf9","soft":"#efe8e2","line":"#ded6d0"},
+  "White":{"accent":"#88751f","accent2":"#a89952","bg":"#f8f7ef","card":"#fffef8","soft":"#f0edd9","line":"#ded9bd"},
+  "Rosé":{"accent":"#9f5668","accent2":"#bd7f8f","bg":"#faf4f5","card":"#fffafa","soft":"#f2e5e8","line":"#dfcfd4"},
+  "Sparkling":{"accent":"#8a7520","accent2":"#ad9a4d","bg":"#faf8f0","card":"#fffef8","soft":"#f3edd9","line":"#e0d9bd"},
+  "Fortified":{"accent":"#7e4429","accent2":"#a36f52","bg":"#f7f2ee","card":"#fffaf6","soft":"#eee2d8","line":"#dccbbe"},
+  "Orange / Skin-contact":{"accent":"#a35d22","accent2":"#c1844f","bg":"#faf4ed","card":"#fffaf5","soft":"#f1dfd0","line":"#dec6b2"}
+};
+var compareIds=new Set();
+let activeTheme = typeThemes["Red"];
+
+function updateTheme(){
+  const root=document.documentElement;
+  const color=document.querySelector("#color")?.value;
+  const type=document.querySelector("#wineType")?.value;
+  const t=themeMap[color]||typeThemes[type]||typeThemes["Red"];
+  activeTheme = t;
+  root.style.setProperty("--accent",t.accent);
+  root.style.setProperty("--accent2",t.accent2);
+  root.style.setProperty("--bg",t.bg);
+  root.style.setProperty("--card",t.card);
+  root.style.setProperty("--soft",t.soft);
+  root.style.setProperty("--line",t.line);
+  drawRadar();
+  if(typeof compareIds !== "undefined" && compareIds.size) renderCompare();
+}
+
+function hexToRgba(hex, alpha){
+  const clean = hex.replace("#","");
+  const r = parseInt(clean.substring(0,2), 16);
+  const g = parseInt(clean.substring(2,4), 16);
+  const b = parseInt(clean.substring(4,6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+Object.entries(tags).forEach(([group, arr])=>{
+ const box=document.querySelector(`[data-tags="${group}"]`);
+ arr.forEach(t=>{const el=document.createElement("button");el.type="button";el.className="tag";el.textContent=t;el.onclick=()=>el.classList.toggle("selected");box.appendChild(el);});
+});
+
+function wineTypeChanged(preferredColor){
+ const type=document.querySelector("#wineType").value, sel=document.querySelector("#color");
+ const targetColor = preferredColor || sel.value;
+ const options = colorMap[type] || [];
+ sel.innerHTML = options.map(x=>`<option value="${x}">${x}</option>`).join("");
+ if(options.includes(targetColor)) {
+   sel.value = targetColor;
+ }
+ updateTheme();
+}
+wineTypeChanged();
+document.querySelector("#date").value = new Date().toISOString().slice(0,10);
+
+const ranges=["acidity","tannin","alcohol","body","finish","complexity"];
+ranges.forEach(id=>{
+ const e=document.querySelector("#"+id);
+ e.addEventListener("input",()=>{
+   document.querySelector(`[data-out="${id}"]`).textContent=e.value;
+   drawRadar();
+ });
+});
+
+function drawRadar(){
+ const c=document.querySelector("#radar");
+ if(!c) return;
+ const ctx=c.getContext("2d"), W=c.width,H=c.height,cx=W/2,cy=H/2,R=145;
+ ctx.clearRect(0,0,W,H);
+
+ const labels=["Acidity","Tannin","Alcohol","Body","Intensity","Finish","Complexity"];
+ const noseInt = Number(document.querySelector("#noseIntensity").value) || 3;
+ const flavInt = Number(document.querySelector("#flavorIntensity").value) || 3;
+ const vals=[
+  Number(document.querySelector("#acidity").value) || 3,
+  Number(document.querySelector("#tannin").value) || 3,
+  Number(document.querySelector("#alcohol").value) || 3,
+  Number(document.querySelector("#body").value) || 3,
+  (noseInt + flavInt) / 2,
+  Number(document.querySelector("#finish").value) || 3,
+  Number(document.querySelector("#complexity").value) || 3
+ ];
+
+ const accent = activeTheme.accent || "#6f2136";
+ const lineCol = activeTheme.line || "#ded6d0";
+ const n=labels.length;
+ ctx.font="13px system-ui"; ctx.textAlign="center"; ctx.textBaseline="middle";
+
+ for(let ring=1; ring<=5; ring++){
+  ctx.beginPath();
+  for(let i=0;i<n;i++){
+    let a=-Math.PI/2+i*2*Math.PI/n,r=R*ring/5,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  }
+  ctx.closePath();ctx.strokeStyle=lineCol;ctx.lineWidth=1;ctx.stroke();
+ }
+
+ for(let i=0;i<n;i++){
+  let a=-Math.PI/2+i*2*Math.PI/n,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.strokeStyle=lineCol;ctx.stroke();
+  let lx=cx+Math.cos(a)*(R+28),ly=cy+Math.sin(a)*(R+28);
+  ctx.fillStyle="#5d5551";ctx.fillText(labels[i],lx,ly);
+ }
+
+ ctx.beginPath();
+ vals.forEach((v,i)=>{
+   let a=-Math.PI/2+i*2*Math.PI/n,r=R*Math.max(0,Math.min(5,v))/5,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+   i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+ });
+ ctx.closePath();
+ ctx.fillStyle=hexToRgba(accent, 0.20);
+ ctx.fill();
+ ctx.strokeStyle=accent;
+ ctx.lineWidth=3;
+ ctx.stroke();
+
+ vals.forEach((v,i)=>{
+   let a=-Math.PI/2+i*2*Math.PI/n,r=R*Math.max(0,Math.min(5,v))/5,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+   ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=accent;ctx.fill();
+ });
+}
+drawRadar();
+
+function updateQuality(){document.querySelector("#qualityBig").textContent=document.querySelector("#quality").value;}
+updateQuality();
+
+function setNV(){document.querySelector("#vintage").value="NV";}
+
+let selectedVarietals = [];
+
+function syncVarietals(){
+  const hidden = document.querySelector("#varietal");
+  const box = document.querySelector("#varietalChips");
+  if(hidden) hidden.value = selectedVarietals.join(", ");
+  if(!box) return;
+  box.innerHTML = "";
+  selectedVarietals.forEach((v,i)=>{
+    const chip=document.createElement("button");
+    chip.type="button";
+    chip.className="tag selected";
+    chip.textContent=v+" ×";
+    chip.onclick=()=>{ selectedVarietals.splice(i,1); syncVarietals(); };
+    box.appendChild(chip);
+  });
+}
+
+function addVarietal(){
+  const input=document.querySelector("#varietalEntry");
+  if(!input) return;
+  const v=input.value.trim();
+  if(!v) return;
+  if(v.toLowerCase()==="unknown"){ setUnknownVarietal(); return; }
+  selectedVarietals = selectedVarietals.filter(x=>x!=="Unknown");
+  if(!selectedVarietals.some(x=>x.toLowerCase()===v.toLowerCase())) selectedVarietals.push(v);
+  input.value="";
+  syncVarietals();
+}
+
+function setUnknownVarietal(){
+  selectedVarietals=["Unknown"];
+  const input=document.querySelector("#varietalEntry");
+  if(input) input.value="";
+  syncVarietals();
+}
+
+document.addEventListener("keydown",e=>{
+  if(e.target && e.target.id==="varietalEntry" && e.key==="Enter"){
+    e.preventDefault();
+    addVarietal();
+  }
+});
+
+function searchWebNotes(){
+ const pending=document.querySelector("#varietalEntry").value.trim();
+ if(pending) addVarietal();
+ const name=document.querySelector("#name").value.trim();
+ if(!name){alert("Enter the wine name first.");return;}
+ const vintage=document.querySelector("#vintage").value.trim();
+ const region=document.querySelector("#region").value.trim();
+ const grapes=document.querySelector("#varietal").value.trim();
+ const q=[`"${name}"`,vintage && vintage!=="NV"?vintage:"",region,grapes,'"tasting notes"'].filter(Boolean).join(" ");
+ window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank");
+}
+
+function imageToDataURL(file, imgEl){
+ const reader=new FileReader();
+ reader.onload=e=>{
+  const im=new Image();
+  im.onload=()=>{
+   const max=1000, scale=Math.min(1,max/Math.max(im.width,im.height)), cv=document.createElement("canvas");
+   cv.width=Math.round(im.width*scale);cv.height=Math.round(im.height*scale);
+   cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+   imgEl.src=cv.toDataURL("image/jpeg",.78);imgEl.hidden=false;
+  };
+  im.src=e.target.result;
+ };
+ reader.readAsDataURL(file);
+}
+document.querySelector("#winePhoto").onchange=e=>e.target.files[0]&&imageToDataURL(e.target.files[0],document.querySelector("#wineImg"));
+document.querySelector("#labelPhoto").onchange=e=>e.target.files[0]&&imageToDataURL(e.target.files[0],document.querySelector("#labelImg"));
+
+function selectedTags(group){return [...document.querySelectorAll(`[data-tags="${group}"] .selected`)].map(x=>x.textContent)}
+function getData(){
+ const ids=["name","vintage","wineType","varietal","region","vineyard","country","date","preNotes","clarity","appearanceIntensity","color","appearanceNotes","noseCondition","noseIntensity","development","primaryNotes","secondaryNotes","tertiaryNotes","sweetness","flavorIntensity","acidity","tannin","alcohol","body","finish","complexity","tanninTexture","mousse","palateNotes","quality","readiness","rating","buyAgain","conclusion"];
+ const o={};ids.forEach(id=>o[id]=document.querySelector("#"+id).value);
+ o.varietals=[...selectedVarietals];
+ o.varietal=selectedVarietals.join(", ");
+ o.tags={primary:selectedTags("primary"),secondary:selectedTags("secondary"),tertiary:selectedTags("tertiary")};
+ o.winePhoto=document.querySelector("#wineImg").src||"";o.labelPhoto=document.querySelector("#labelImg").src||"";
+ o.id=window.currentId||Date.now().toString();o.updated=new Date().toISOString();return o;
+}
+
+function setData(o){
+ showTab('tasting');
+ Object.entries(o).forEach(([k,v])=>{
+   if(k === "color" || k === "wineType") return;
+   const e=document.querySelector("#"+k);
+   if(e && typeof v!=="object" && v !== undefined && v !== null) e.value=v;
+ });
+
+ if(o.wineType) document.querySelector("#wineType").value = o.wineType;
+ wineTypeChanged(o.color);
+
+ selectedVarietals=(o.varietals || (o.varietal?String(o.varietal).split(",").map(x=>x.trim()).filter(Boolean):[]));
+ syncVarietals();
+
+ if(!o.country) autofillCountry();
+ populateVineyards();
+
+ ["primary","secondary","tertiary"].forEach(g=>{
+   document.querySelectorAll(`[data-tags="${g}"] .tag`).forEach(t=>{
+     t.classList.toggle("selected", Boolean(o.tags?.[g]?.includes(t.textContent)));
+   });
+ });
+
+ [["wineImg",o.winePhoto],["labelImg",o.labelPhoto]].forEach(([id,src])=>{
+   const im=document.querySelector("#"+id);
+   if(src && src.startsWith("data:")){im.src=src;im.hidden=false;}
+   else{im.src="";im.hidden=true;}
+ });
+
+ ranges.forEach(id=>{
+   const el = document.querySelector("#"+id);
+   if(o[id] !== undefined) el.value = o[id];
+   document.querySelector(`[data-out="${id}"]`).textContent = el.value;
+ });
+
+ window.currentId=o.id;
+ updateQuality();
+ updateTheme();
+ window.scrollTo({top:0,behavior:"smooth"});
+ showToast("Loaded for editing ✓");
+}
+
+function showToast(message){
+  const t=document.querySelector("#toast");
+  if(!t)return;
+  t.textContent=message;
+  t.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer=setTimeout(()=>t.classList.remove("show"),1800);
+}
+
+function saveTasting(){
+  const pending=document.querySelector("#varietalEntry")?.value.trim();
+  if(pending) addVarietal();
+
+  const d=getData();
+  let all=[];
+  try{
+    all=JSON.parse(localStorage.getItem("wineTastings")||"[]");
+  }catch(e){
+    all=[];
+  }
+
+  const idx=all.findIndex(x=>x.id===d.id);
+  if(idx>=0) all[idx]=d;
+  else all.unshift(d);
+
+  try{
+    localStorage.setItem("wineTastings",JSON.stringify(all));
+    window.currentId=d.id;
+    renderDatabase();
+    const status=document.querySelector("#saveStatus");
+    if(status){status.textContent="Saved ✓";setTimeout(()=>status.textContent="",1800);}
+    showToast("Tasting saved ✓");
+  }catch(e){
+    alert("Could not save. Browser storage may be full, especially if many photos are stored.");
+  }
+}
+
+let dbSort={key:"date",dir:-1};
+
+function getAllTastings(){return JSON.parse(localStorage.getItem("wineTastings")||"[]");}
+function sortDb(key){if(dbSort.key===key)dbSort.dir*=-1;else dbSort={key,dir:1};renderDatabase();}
+function filteredTastings(){
+ const q=(document.querySelector("#dbSearch")?.value||"").toLowerCase();
+ const type=document.querySelector("#dbType")?.value||"";
+ const min=+(document.querySelector("#dbRating")?.value||0);
+ let all=getAllTastings().filter(x=>{
+   const hay=[x.name,x.vintage,x.varietal,x.region,x.vineyard,x.country,x.wineType,x.quality].join(" ").toLowerCase();
+   return (!q||hay.includes(q)) && (!type||x.wineType===type) && (!min||(+x.rating||0)>=min);
+ });
+ all.sort((a,b)=>{
+   let av=a[dbSort.key]??"",bv=b[dbSort.key]??"";
+   if(dbSort.key==="rating"){av=+av||0;bv=+bv||0;}
+   return (String(av).localeCompare(String(bv),undefined,{numeric:true,sensitivity:"base"}))*dbSort.dir;
+ });
+ return all;
+}
+function renderDatabase(){
+ const tbody=document.querySelector("#dbTable tbody"); if(!tbody)return;
+ const all=filteredTastings();tbody.innerHTML="";
+ if(!all.length){tbody.innerHTML='<tr><td colspan="11" class="muted">No matching tastings.</td></tr>';renderCompare();return;}
+ all.forEach(x=>{
+   const tr=document.createElement("tr");
+   tr.innerHTML=`
+   <td style="width:30px;text-align:center"><input type="checkbox" ${compareIds.has(x.id)?"checked":""} aria-label="Compare"></td>
+   <td><strong>${escapeHtml(x.name||"Unnamed wine")}</strong></td>
+   <td>${escapeHtml(x.vintage||"")}</td>
+   <td>${escapeHtml(x.varietal||"")}</td>
+   <td>${escapeHtml(x.region||"")}</td>
+   <td>${escapeHtml(x.vineyard||"")}</td>
+   <td>${escapeHtml(x.country||"")}</td>
+   <td>${escapeHtml(x.wineType||"")}</td>
+   <td>${escapeHtml(x.rating||"")}</td>
+   <td>${escapeHtml(x.quality||"")}</td>
+   <td style="white-space:nowrap;width:130px"><button class="primary editbtn" style="padding:4px 8px;font-size:12px">Edit</button> <button class="secondary webbtn" style="padding:4px 8px;font-size:12px">Web</button> <button class="danger" style="padding:4px 8px;font-size:12px">Del</button></td>`;
+   tr.querySelector('input[type="checkbox"]').onchange=e=>{e.target.checked?compareIds.add(x.id):compareIds.delete(x.id);renderCompare();};
+   tr.querySelector(".editbtn").onclick=()=>setData(x);
+   tr.querySelector(".webbtn").onclick=()=>searchNotesFor(x);
+   tr.querySelector(".danger").onclick=()=>{if(confirm("Delete this tasting?")){localStorage.setItem("wineTastings",JSON.stringify(getAllTastings().filter(a=>a.id!==x.id)));compareIds.delete(x.id);renderDatabase();}};
+   tbody.appendChild(tr);
+ });
+ renderCompare();
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&","<":"<",">":">",'"':""","'":"'"}[m]));}
+function searchNotesFor(x){
+ const q=[`"${x.name||""}"`,x.vintage&&x.vintage!=="NV"?x.vintage:"",x.region||"",x.varietal||"","tasting notes"].filter(Boolean).join(" ");
+ window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank");
+}
+function clearCompare(){compareIds.clear();renderDatabase();}
+function renderCompare(){
+ const panel=document.querySelector("#comparePanel"); if(!panel)return;
+ const items=getAllTastings().filter(x=>compareIds.has(x.id));
+ if(!items.length){panel.innerHTML="";return;}
+ panel.innerHTML=`<div class="subhead">Compare selected wines (${items.length})</div>
+ <div class="card" style="margin-bottom:12px">
+   <canvas id="compareRadar" width="620" height="460" style="width:100%;max-width:760px;display:block;margin:auto"></canvas>
+ </div>
+ <div class="compare-grid"></div>`;
+ drawCompareRadar(items);
+ const grid=panel.querySelector(".compare-grid");
+ items.forEach(x=>{
+   const c=document.createElement("div");c.className="compare-card";
+   const metrics=[["Rating",x.rating||"—"],["Quality",x.quality||"—"],["Acidity",x.acidity||"—"],["Tannin",x.tannin||"—"],["Alcohol",x.alcohol||"—"],["Body",x.body||"—"],["Finish",x.finish||"—"],["Complexity",x.complexity||"—"],["Intensity",x.flavorIntensity||"—"],["Sweetness",x.sweetness||"—"]];
+   c.innerHTML=`<h4>${escapeHtml(x.name||"Unnamed")} ${escapeHtml(x.vintage||"")}</h4>
+   <div class="muted">${escapeHtml(x.varietal||"")}${x.region?" · "+escapeHtml(x.region):""}${x.vineyard?" · "+escapeHtml(x.vineyard):""}</div>`+
+   metrics.map(([k,v])=>`<div class="metric"><span>${k}</span><strong>${escapeHtml(v)}</strong></div>`).join("");
+   grid.appendChild(c);
+ });
+}
+
+function drawCompareRadar(items){
+ const c=document.querySelector("#compareRadar"); if(!c)return;
+ const ctx=c.getContext("2d"), W=c.width,H=c.height,cx=W/2,cy=H/2,R=165;
+ ctx.clearRect(0,0,W,H);
+ const labels=["Acidity","Tannin","Alcohol","Body","Intensity","Finish","Complexity"];
+ const n=labels.length;
+ ctx.font="13px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+
+ for(let ring=1;ring<=5;ring++){
+   ctx.beginPath();
+   for(let i=0;i<n;i++){
+     const a=-Math.PI/2+i*2*Math.PI/n,r=R*ring/5,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+     i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+   }
+   ctx.closePath();ctx.strokeStyle="#ded6d0";ctx.lineWidth=1;ctx.stroke();
+ }
+ for(let i=0;i<n;i++){
+   const a=-Math.PI/2+i*2*Math.PI/n,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;
+   ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.strokeStyle="#e9e1dc";ctx.stroke();
+   const lx=cx+Math.cos(a)*(R+34),ly=cy+Math.sin(a)*(R+34);
+   ctx.fillStyle="#5d5551";ctx.fillText(labels[i],lx,ly);
+ }
+
+ const palette=["#6f2136","#2c6e8f","#7a6a1f","#5e4f8f","#2f7a53","#a75d24","#9b3f78","#3d6f74"];
+ items.slice(0,8).forEach((x,idx)=>{
+   const vals=[
+     +x.acidity||0,+x.tannin||0,+x.alcohol||0,+x.body||0,
+     ((((+x.noseIntensity||0)+(+x.flavorIntensity||0))/2)||0),
+     +x.finish||0,+x.complexity||0
+   ];
+   const color=palette[idx%palette.length];
+   ctx.beginPath();
+   vals.forEach((v,i)=>{
+     const a=-Math.PI/2+i*2*Math.PI/n,r=R*Math.max(0,Math.min(5,v))/5,xp=cx+Math.cos(a)*r,yp=cy+Math.sin(a)*r;
+     i?ctx.lineTo(xp,yp):ctx.moveTo(xp,yp);
+   });
+   ctx.closePath();
+   ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
+
+   vals.forEach((v,i)=>{
+     const a=-Math.PI/2+i*2*Math.PI/n,r=R*Math.max(0,Math.min(5,v))/5,xp=cx+Math.cos(a)*r,yp=cy+Math.sin(a)*r;
+     ctx.beginPath();ctx.arc(xp,yp,3.5,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+   });
+ });
+
+ ctx.textAlign="left";
+ items.slice(0,8).forEach((x,idx)=>{
+   const y=24+idx*22, color=palette[idx%palette.length];
+   ctx.fillStyle=color;ctx.fillRect(18,y-6,12,12);
+   ctx.fillStyle="#241f1d";
+   let label=(x.name||"Unnamed")+(x.vintage?" "+x.vintage:"");
+   if(label.length>42)label=label.slice(0,39)+"…";
+   ctx.fillText(label,38,y);
+ });
+ if(items.length>8){
+   ctx.fillStyle="#756c67";
+   ctx.fillText(`Showing first 8 of ${items.length} selected wines`,18,24+8*22);
+ }
+}
+
+function exportCSV(){
+ const rows=filteredTastings();
+ const cols=["name","vintage","varietal","region","vineyard","country","wineType","rating","quality","acidity","tannin","alcohol","body","finish","complexity","primaryNotes","secondaryNotes","tertiaryNotes","palateNotes","conclusion"];
+ const csv=[cols.join(",")].concat(rows.map(r=>cols.map(c=>`"${String(r[c]??"").replace(/"/g,'""')}"`).join(","))).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="wine-tasting-database.csv";a.click();URL.revokeObjectURL(a.href);
+}
+function newTasting(){
+  window.currentId = null;
+  location.reload();
+}
+function exportData(){
+ const all=localStorage.getItem("wineTastings")||"[]", blob=new Blob([all],{type:"application/json"}), a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="wine-tastings.json";a.click();URL.revokeObjectURL(a.href);
+}
+renderDatabase();
+
+function showTab(tab){
+  const tasting=document.querySelector("#tastingPanel");
+  const map=document.querySelector("#mapPanel");
+  const tBtn=document.querySelector("#tabTasting");
+  const mBtn=document.querySelector("#tabMap");
+
+  const isMap = tab==="map";
+  tasting.classList.toggle("active",!isMap);
+  map.classList.toggle("active",isMap);
+  tBtn.classList.toggle("active",!isMap);
+  mBtn.classList.toggle("active",isMap);
+
+  if(isMap) refreshMap();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function getMapQuery(){
+  const region=(document.querySelector("#region")?.value||"").trim();
+  const country=(document.querySelector("#country")?.value||"").trim();
+  const vineyard=(document.querySelector("#vineyard")?.value||"").trim();
+
+  if(!region && !vineyard) return "";
+  return [vineyard,region,country].filter(Boolean).join(", ");
+}
+
+function refreshMap(){
+  const q=getMapQuery();
+  const frame=document.querySelector("#regionMap");
+  const empty=document.querySelector("#mapEmpty");
+  const title=document.querySelector("#mapTitle");
+  const sub=document.querySelector("#mapSub");
+
+  if(!q){
+    frame.hidden=true;
+    empty.hidden=false;
+    title.textContent="Wine Region Map";
+    sub.textContent="Choose a region or appellation in the tasting tab.";
+    return;
+  }
+
+  const region=(document.querySelector("#region")?.value||"").trim();
+  const vineyard=(document.querySelector("#vineyard")?.value||"").trim();
+
+  title.textContent=vineyard ? `${vineyard} — ${region}` : region || "Wine Region Map";
+  sub.textContent=q;
+
+  const src="https://www.google.com/maps?q="+encodeURIComponent(q)+"&output=embed&t=k";
+  if(frame.src!==src) frame.src=src;
+  empty.hidden=true;
+  frame.hidden=false;
+}
+
+function openMapExternal(){
+  const q=getMapQuery();
+  if(!q){
+    showToast("Select a region first");
+    return;
+  }
+  window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)+"&basemap=terrain","_blank");
+}
+</script>
+</body>
+</html>
