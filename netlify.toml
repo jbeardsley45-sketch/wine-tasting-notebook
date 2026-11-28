@@ -1,0 +1,34 @@
+functionsDirectory = "/Users/johnbeardsley/Downloads/wine-notebook-cloud/netlify/functions"
+functionsDirectoryOrigin = "config-v1"
+plugins = []
+headers = []
+redirects = []
+
+[build]
+publish = "/Users/johnbeardsley/Downloads/wine-notebook-cloud"
+publishOrigin = "config"
+functions = "/Users/johnbeardsley/Downloads/wine-notebook-cloud/netlify/functions"
+
+  [build.environment]
+  NODE_VERSION = "20"
+
+  [build.processing]
+
+    [build.processing.css]
+
+    [build.processing.html]
+
+    [build.processing.images]
+
+    [build.processing.js]
+
+  [build.services]
+
+[database]
+
+  [database.migrations]
+  path = "/Users/johnbeardsley/Downloads/wine-notebook-cloud/netlify/database/migrations"
+
+[functions]
+
+  [functions."*"]
